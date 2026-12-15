@@ -1,0 +1,3040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Amazon Vine Tax &amp; Savings Tracker (Community Edition)</title>
+  <style>
+    /* ==========================================================================
+       CSS Variables & Theme Tokens (Light & Dark Mode, 100% Offline-Ready)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-surface: #ffffff;
+      --bg-surface-alt: #f8fafc;
+      --bg-input: #ffffff;
+      --border-color: #cbd5e1;
+      --border-subtle: #e2e8f0;
+      --border-focus: #2563eb;
+      --text-primary: #0f172a;
+      --text-secondary: #334155;
+      --text-muted: #64748b;
+      --accent-primary: #2563eb;
+      --accent-primary-hover: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --purple: #6d28d9;
+      --purple-bg: #ede9fe;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    [data-theme="dark"] {
+      --bg-page: #0b1120;
+      --bg-surface: #131c31;
+      --bg-surface-alt: #19243e;
+      --bg-input: #0f172a;
+      --border-color: #334155;
+      --border-subtle: #24314d;
+      --border-focus: #60a5fa;
+      --text-primary: #f1f5f9;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent-primary: #3b82f6;
+      --accent-primary-hover: #60a5fa;
+      --accent-soft: #1e2d4d;
+      --success: #4ade80;
+      --success-bg: rgba(22, 101, 52, 0.35);
+      --warning: #fbbf24;
+      --warning-bg: rgba(146, 64, 14, 0.35);
+      --danger: #f87171;
+      --danger-bg: rgba(153, 27, 27, 0.35);
+      --purple: #c4b5fd;
+      --purple-bg: rgba(109, 40, 217, 0.3);
+      --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 4px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      transition: background-color 0.2s ease, color 0.2s ease;
+      padding-bottom: 3rem;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 0 1rem;
+    }
+
+    /* ==========================================================================
+       Header Navigation & Privacy Banner
+       ========================================================================== */
+    header.app-header {
+      background-color: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      padding: 0.95rem 0;
+      margin-bottom: 1.1rem;
+      box-shadow: var(--shadow-sm);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+
+    .header-inner {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .brand-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #2563eb, #0d9488);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-title h1 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+    }
+
+    .brand-title p {
+      font-size: 0.77rem;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.45rem;
+    }
+
+    .privacy-strip {
+      background-color: var(--accent-soft);
+      border: 1px solid rgba(37, 99, 235, 0.22);
+      border-radius: var(--radius-sm);
+      padding: 0.55rem 0.9rem;
+      margin-bottom: 1.2rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    /* ==========================================================================
+       Buttons, Badges & Form Controls
+       ========================================================================== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.48rem 0.82rem;
+      font-size: 0.83rem;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-color);
+      background-color: var(--bg-surface);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      min-height: 36px;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-surface-alt);
+      border-color: var(--text-muted);
+    }
+
+    .btn-primary {
+      background-color: var(--accent-primary);
+      border-color: var(--accent-primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-primary-hover);
+      border-color: var(--accent-primary-hover);
+    }
+
+    .btn-success {
+      background-color: #15803d;
+      border-color: #15803d;
+      color: #ffffff;
+    }
+
+    .btn-success:hover {
+      background-color: #166534;
+    }
+
+    .btn-danger-ghost {
+      color: var(--danger);
+      border-color: transparent;
+      background: transparent;
+      padding: 0.35rem 0.55rem;
+      min-height: 32px;
+    }
+
+    .btn-danger-ghost:hover {
+      background-color: var(--danger-bg);
+    }
+
+    .btn-sm {
+      padding: 0.32rem 0.62rem;
+      font-size: 0.78rem;
+      min-height: 31px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 0.5rem 0.7rem;
+      font-size: 0.88rem;
+      font-family: inherit;
+      color: var(--text-primary);
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease;
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--border-focus);
+    }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 0.25rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.2rem 0.55rem;
+      font-size: 0.73rem;
+      font-weight: 700;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-success { background-color: var(--success-bg); color: var(--success); }
+    .badge-warning { background-color: var(--warning-bg); color: var(--warning); }
+    .badge-danger  { background-color: var(--danger-bg);  color: var(--danger); }
+    .badge-info    { background-color: var(--accent-soft); color: var(--accent-primary); }
+    .badge-purple  { background-color: var(--purple-bg);  color: var(--purple); }
+
+    /* ==========================================================================
+       KPI Summary Cards & Progress Bar
+       ========================================================================== */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(235px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .stat-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1rem 1.15rem;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .stat-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0.35rem;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.68rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.25rem;
+    }
+
+    .stat-sub {
+      font-size: 0.79rem;
+      color: var(--text-secondary);
+    }
+
+    .text-success { color: var(--success); }
+    .text-warning { color: var(--warning); }
+    .text-danger  { color: var(--danger); }
+    .text-accent  { color: var(--accent-primary); }
+
+    .card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .progress-banner {
+      margin-bottom: 1.3rem;
+    }
+
+    .progress-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 15px;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #2563eb, #16a34a);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    /* ==========================================================================
+       Workspace Layout & IRS Worksheet Breakdown
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 425px 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    @media (max-width: 1060px) {
+      .main-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.68rem;
+    }
+
+    @media (max-width: 480px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-group {
+      margin-bottom: 0.78rem;
+    }
+
+    .segmented-control {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 3px;
+      gap: 3px;
+    }
+
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.48rem 0.5rem;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+      line-height: 1.25;
+    }
+
+    .segmented-btn.active {
+      background-color: var(--bg-surface);
+      color: var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .schedule-c-box {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-color);
+      border-left: 3px solid var(--purple);
+      border-radius: var(--radius-sm);
+      padding: 0.8rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      padding: 0.48rem 0.65rem;
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      margin-bottom: 0.75rem;
+    }
+
+    .checkbox-row input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-primary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Side-by-Side Hobby vs Schedule C Comparison Box */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.65rem;
+      margin-top: 0.25rem;
+    }
+
+    .compare-tile {
+      border: 1px solid var(--border-subtle);
+      background-color: var(--bg-surface-alt);
+      border-radius: var(--radius-sm);
+      padding: 0.68rem 0.75rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .compare-tile.active-mode {
+      border-color: var(--accent-primary);
+      background-color: var(--accent-soft);
+    }
+
+    .compare-tile-title {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .compare-tile-val {
+      font-size: 1.15rem;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      margin-bottom: 0.15rem;
+    }
+
+    .compare-tile-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    /* Line-by-line IRS Calculation Breakdown */
+    .irs-ledger {
+      background-color: var(--bg-surface-alt);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem 0.95rem;
+    }
+
+    .irs-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.5rem;
+      padding: 0.34rem 0;
+      font-size: 0.83rem;
+      border-bottom: 1px dashed var(--border-subtle);
+    }
+
+    .irs-row:last-child {
+      border-bottom: none;
+    }
+
+    .irs-row.subtotal {
+      font-weight: 700;
+      border-top: 1px solid var(--border-color);
+      border-bottom: 1px solid var(--border-color);
+      margin: 0.25rem 0;
+      padding: 0.45rem 0;
+      color: var(--text-primary);
+    }
+
+    .irs-row.total-tax {
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding-top: 0.5rem;
+      color: var(--warning);
+    }
+
+    .irs-val {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* ==========================================================================
+       Dropzone, Tabs & Tables
+       ========================================================================== */
+    .report-dropzone {
+      border: 2px dashed var(--accent-primary);
+      background-color: var(--accent-soft);
+      border-radius: var(--radius-md);
+      padding: 0.92rem 1.05rem;
+      margin-bottom: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.85rem;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .report-dropzone:hover,
+    .report-dropzone.drag-over {
+      border-color: var(--accent-primary-hover);
+      background-color: rgba(37, 99, 235, 0.14);
+    }
+
+    .dropzone-info {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex: 1 1 260px;
+    }
+
+    .dropzone-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: var(--radius-sm);
+      background-color: var(--accent-primary);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .dropzone-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    .tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      border-bottom: 1px solid var(--border-subtle);
+      padding-bottom: 0.7rem;
+      margin-bottom: 1rem;
+    }
+
+    .tab-btn {
+      padding: 0.5rem 0.9rem;
+      font-size: 0.85rem;
+      font-weight: 700;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      background-color: transparent;
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      background-color: var(--bg-surface-alt);
+      color: var(--text-primary);
+    }
+
+    .tab-btn.active {
+      background-color: var(--accent-soft);
+      color: var(--accent-primary);
+      border-color: rgba(37, 99, 235, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .inline-form {
+      display: grid;
+      grid-template-columns: 140px 120px 1fr auto;
+      gap: 0.6rem;
+      align-items: end;
+      background-color: var(--bg-surface-alt);
+      padding: 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 1rem;
+    }
+
+    .inline-form-etv {
+      display: grid;
+      grid-template-columns: 135px 1fr 120px 115px 125px auto;
+      gap: 0.55rem;
+      align-items: end;
+      background-color: var(--bg-surface-alt);
+      padding: 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 1rem;
+    }
+
+    .inline-form-exp {
+      display: grid;
+      grid-template-columns: 135px 150px 1fr 115px auto;
+      gap: 0.55rem;
+      align-items: end;
+      background-color: var(--bg-surface-alt);
+      padding: 0.8rem;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-subtle);
+      margin-bottom: 1rem;
+    }
+
+    @media (max-width: 860px) {
+      .inline-form,
+      .inline-form-etv,
+      .inline-form-exp {
+        grid-template-columns: 1fr 1fr;
+      }
+      .span-full {
+        grid-column: 1 / -1;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .inline-form,
+      .inline-form-etv,
+      .inline-form-exp {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      max-height: 540px;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+    }
+
+    th, td {
+      padding: 0.58rem 0.72rem;
+      text-align: left;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    th {
+      background-color: var(--bg-surface-alt);
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+      position: sticky;
+      top: 0;
+      z-index: 5;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.row-canceled td {
+      opacity: 0.58;
+      text-decoration: line-through;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--font-mono);
+    }
+
+    /* ==========================================================================
+       Canvas Chart, Disclaimer & Modals
+       ========================================================================== */
+    .chart-box {
+      width: 100%;
+      height: 225px;
+      position: relative;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .disclaimer-box {
+      margin-top: 1.5rem;
+      padding: 0.9rem 1.1rem;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      font-size: 0.77rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      width: 100%;
+      max-width: 540px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background-color: #0f172a;
+      color: #ffffff;
+      padding: 0.75rem 1.1rem;
+      border-radius: var(--radius-sm);
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      transform: translateY(130%);
+      opacity: 0;
+      transition: all 0.25s ease;
+      z-index: 60;
+      max-width: 90vw;
+    }
+
+    .toast.show {
+      transform: translateY(0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+  <!-- ========================================================================
+       Top Header Navigation
+       ======================================================================== -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <h1>Amazon Vine Tax &amp; Savings Tracker <span class="badge badge-info" style="vertical-align:middle; margin-left:0.25rem;">Community Edition</span></h1>
+          <p>Hobby &amp; Schedule C Support &bull; 2026 IRS Brackets &amp; Pub 915 &bull; 100% Offline &amp; Private</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <select id="taxYearSelect" aria-label="Select Tax Year" style="width: auto; font-weight: 700;">
+          <option value="2026">Tax Year 2026</option>
+          <option value="2027">Tax Year 2027</option>
+        </select>
+        <button type="button" class="btn btn-primary" id="btnHeaderImport" title="Import Vine XLSX or CSV Report">
+          Import XLSX / CSV
+        </button>
+        <button type="button" class="btn" id="btnExportJson" title="Download full JSON backup">
+          Export JSON
+        </button>
+        <button type="button" class="btn" id="btnImportJson" title="Restore from JSON backup">
+          Import JSON
+        </button>
+        <button type="button" class="btn" id="btnExportCsv" title="Download CSV spreadsheet">
+          Export CSV
+        </button>
+        <button type="button" class="btn" id="btnThemeToggle" aria-label="Toggle Light or Dark Mode">
+          Dark Mode
+        </button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display:none;" />
+        <input type="file" id="headerReportInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" />
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Privacy & Quick-Start Strip -->
+    <div class="privacy-strip">
+      <div>
+        <strong>100% Private &amp; Client-Side:</strong> All numbers, spreadsheets, and deposits stay strictly in your own browser's local storage—nothing is ever uploaded to any server.
+      </div>
+      <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+        <button type="button" class="btn btn-sm" id="btnLoadDemo">Load Sample Demo</button>
+        <button type="button" class="btn btn-danger-ghost btn-sm" id="btnResetAll">Reset All Data</button>
+      </div>
+    </div>
+
+    <!-- ======================================================================
+         KPI Summary Cards
+         ====================================================================== -->
+    <section class="summary-grid" aria-label="Tax and Savings Summary">
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Net Active Vine ETV</span>
+          <span class="badge badge-info" id="statActiveBadge">0 active</span>
+        </div>
+        <div class="stat-value" id="statNetEtv">$0.00</div>
+        <div class="stat-sub" id="statEtvSub">0 canceled items ($0.00 excluded)</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Estimated Total Tax</span>
+          <span class="badge badge-purple" id="statModeBadge">Hobby Mode</span>
+        </div>
+        <div class="stat-value text-warning" id="statEstTax">$0.00</div>
+        <div class="stat-sub" id="statTaxRateSub">0.00% effective rate on Net ETV</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label">Tax Fund Saved So Far</span>
+          <span class="badge badge-success" id="statDepositsBadge">0 deposits</span>
+        </div>
+        <div class="stat-value text-success" id="statTotalSaved">$0.00</div>
+        <div class="stat-sub" id="statLastDepositSub">No deposits logged yet</div>
+      </div>
+
+      <div class="stat-card">
+        <div class="stat-top">
+          <span class="stat-label" id="statGapLabel">Remaining Tax Gap</span>
+          <span class="badge badge-info" id="statMonthlyBadge">$0/mo</span>
+        </div>
+        <div class="stat-value text-accent" id="statGapValue">$0.00</div>
+        <div class="stat-sub" id="statMonthlyTarget">Import your Vine report or add items to begin</div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Savings Coverage Progress Bar
+         ====================================================================== -->
+    <section class="card progress-banner" aria-label="Savings Goal Progress">
+      <div class="progress-header">
+        <div>
+          <strong id="progressHeadline">Tax Savings Progress: 0% Covered</strong>
+          <span style="font-size: 0.81rem; color: var(--text-muted); margin-left: 0.45rem;" id="deadlineCountdown"></span>
+        </div>
+        <div style="font-size: 0.85rem; font-weight: 700; font-family: var(--font-mono);" id="progressFraction">$0.00 / $0.00</div>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBarFill"></div>
+      </div>
+    </section>
+
+    <!-- ======================================================================
+         Main Two-Column Workspace
+         ====================================================================== -->
+    <div class="main-grid">
+      <!-- Left Column: Tax Classification, Deductions, Comparison & Line-by-Line IRS Breakdown -->
+      <div class="stack">
+        <!-- Tax Profile & Filing Mode Card -->
+        <section class="card" aria-labelledby="settingsHeading">
+          <div class="card-header">
+            <h2 class="card-title" id="settingsHeading">1. Tax Filing Method &amp; Deductions</h2>
+            <span class="badge badge-info">2026 IRS Rules</span>
+          </div>
+
+          <div class="form-group">
+            <label>How Do You Report Vine 1099-NEC Income?</label>
+            <div class="segmented-control" role="group" aria-label="Filing Classification">
+              <button type="button" class="segmented-btn active" id="btnClassHobby" data-mode="hobby">
+                Hobby Income<br/><span style="font-weight:500; font-size:0.71rem;">Sched. 1 (0% SE Tax)</span>
+              </button>
+              <button type="button" class="segmented-btn" id="btnClassBusiness" data-mode="business">
+                Standard Schedule C<br/><span style="font-weight:500; font-size:0.71rem;">Business (15.3% SE + Deductions)</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Schedule C Specific Options (Shown when Schedule C is active) -->
+          <div class="schedule-c-box" id="scheduleCOptionsBox" style="display:none;">
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.5rem;">
+              <strong style="font-size:0.81rem; color:var(--purple);">Schedule C Business Deductions &amp; QBI</strong>
+              <span class="badge badge-purple" id="schedCProfitBadge">Net Profit: $0.00</span>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label for="schedCLumpExpenseInput">Lump-Sum Expenses ($)</label>
+                <input type="number" id="schedCLumpExpenseInput" min="0" step="10" value="0" />
+              </div>
+              <div class="form-group" style="margin-bottom:0.5rem;">
+                <label for="w2WagesInput">Other W-2 Wages ($ - SS Cap)</label>
+                <input type="number" id="w2WagesInput" min="0" step="500" value="0" title="Used to check the $184,500 2026 Social Security payroll tax cap" />
+              </div>
+            </div>
+
+            <div style="font-size:0.75rem; color:var(--text-secondary); margin-bottom:0.5rem;" id="schedCItemizedNote">
+              Itemized expenses in Tab 3: <strong>$0.00</strong> &bull; Total Schedule C Deductions: <strong>$0.00</strong>
+            </div>
+
+            <label class="checkbox-row" for="qbiDeductionCheck" style="margin-bottom:0; background:var(--bg-surface);">
+              <input type="checkbox" id="qbiDeductionCheck" checked />
+              <span>Apply 20% Qualified Business Income (QBI) Deduction (Sec. 199A)</span>
+            </label>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="filingStatusSelect">IRS Filing Status</label>
+              <select id="filingStatusSelect">
+                <option value="mfj">Married Filing Jointly ($32,200)</option>
+                <option value="single">Single ($16,100)</option>
+                <option value="hoh">Head of Household ($24,150)</option>
+                <option value="mfs">Married Filing Separately ($16,100)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="stdDeductionInput">Standard / Itemized Ded. ($)</label>
+              <input type="number" id="stdDeductionInput" min="0" step="50" value="32200" />
+            </div>
+          </div>
+
+          <label class="checkbox-row" for="seniorBonusCheck">
+            <input type="checkbox" id="seniorBonusCheck" />
+            <span id="seniorBonusLabel">Add 65+ / Blind Additional Standard Deduction (+$1,650 per spouse)</span>
+          </label>
+
+          <div class="form-grid-2" id="seniorCountRow" style="display:none; margin-top:-0.35rem; margin-bottom:0.75rem;">
+            <div>
+              <label for="seniorCountSelect">Qualifying Spouses (65+ or Blind)</label>
+              <select id="seniorCountSelect">
+                <option value="1">1 Spouse (+$1,650)</option>
+                <option value="2">Both Spouses (+$3,300)</option>
+              </select>
+            </div>
+            <div style="display:flex; align-items:end; font-size:0.76rem; color:var(--text-muted); padding-bottom:0.35rem;">
+              Added automatically on top of your base standard deduction.
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="form-group">
+              <label for="otherIncomeInput">Other Taxable Income ($)</label>
+              <input type="number" id="otherIncomeInput" min="0" step="100" value="0" placeholder="W-2, 1099-INT, Pension..." />
+            </div>
+            <div class="form-group">
+              <label for="ssAnnualInput">Annual Social Security ($)</label>
+              <input type="number" id="ssAnnualInput" min="0" step="100" value="0" placeholder="0 if none" />
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-bottom:0.45rem;">
+            <label for="stateRateInput">State Income Tax Rate (% — 0% for TN, TX, FL, WA, NV, etc.)</label>
+            <input type="number" id="stateRateInput" min="0" max="15" step="0.1" value="0" />
+          </div>
+
+          <!-- Instant Side-by-Side Comparison -->
+          <div style="margin-top:0.85rem; padding-top:0.75rem; border-top:1px solid var(--border-subtle);">
+            <div style="font-size:0.75rem; font-weight:700; color:var(--text-muted); margin-bottom:0.4rem;">
+              QUICK COMPARISON (CLICK TO SWITCH MODES)
+            </div>
+            <div class="compare-grid">
+              <div class="compare-tile active-mode" id="compareHobbyTile">
+                <div class="compare-tile-title">
+                  <span>Hobby Income</span>
+                  <span>0% SE</span>
+                </div>
+                <div class="compare-tile-val" id="compareHobbyTax">$0.00</div>
+                <div class="compare-tile-sub" id="compareHobbySub">No business deductions</div>
+              </div>
+              <div class="compare-tile" id="compareSchedCTile">
+                <div class="compare-tile-title">
+                  <span>Schedule C</span>
+                  <span>15.3% SE</span>
+                </div>
+                <div class="compare-tile-val" id="compareSchedCTax">$0.00</div>
+                <div class="compare-tile-sub" id="compareSchedCSub">Includes SE + QBI ded.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Line-by-Line IRS Calculation Card -->
+        <section class="card" aria-labelledby="irsBreakdownHeading">
+          <div class="card-header">
+            <h2 class="card-title" id="irsBreakdownHeading">2. Line-by-Line IRS Worksheet</h2>
+            <span class="badge badge-success" id="worksheetModeBadge">Hobby (Sched. 1)</span>
+          </div>
+
+          <div class="irs-ledger">
+            <div class="irs-row">
+              <span>Gross Active Vine ETV (1099-NEC)</span>
+              <span class="irs-val" id="calcNetEtv">$0.00</span>
+            </div>
+            <div class="irs-row" id="calcSchedCExpRow" style="display:none;">
+              <span>Less: Schedule C Business Expenses</span>
+              <span class="irs-val text-success" id="calcSchedCExp">-$0.00</span>
+            </div>
+            <div class="irs-row" id="calcNetProfitRow" style="display:none; font-weight:600;">
+              <span>Net Schedule C Business Profit</span>
+              <span class="irs-val" id="calcNetProfit">$0.00</span>
+            </div>
+            <div class="irs-row">
+              <span id="calcSsLabel">Taxable Social Security (Pub 915)</span>
+              <span class="irs-val" id="calcTaxableSs">$0.00</span>
+            </div>
+            <div class="irs-row">
+              <span>Other Taxable Income</span>
+              <span class="irs-val" id="calcOtherInc">$0.00</span>
+            </div>
+            <div class="irs-row" id="calcSeDedRow" style="display:none;">
+              <span>Less: 50% Self-Employment Tax Ded.</span>
+              <span class="irs-val text-success" id="calcSeDed">-$0.00</span>
+            </div>
+            <div class="irs-row subtotal">
+              <span>Adjusted Gross Income (AGI)</span>
+              <span class="irs-val" id="calcAgi">$0.00</span>
+            </div>
+            <div class="irs-row">
+              <span id="calcStdDedLabel">Less: Standard Deduction (MFJ)</span>
+              <span class="irs-val text-success" id="calcStdDed">-$32,200.00</span>
+            </div>
+            <div class="irs-row" id="calcQbiRow" style="display:none;">
+              <span>Less: 20% QBI Deduction (Sec. 199A)</span>
+              <span class="irs-val text-success" id="calcQbiDed">-$0.00</span>
+            </div>
+            <div class="irs-row subtotal">
+              <span>Federal Taxable Income</span>
+              <span class="irs-val" id="calcTaxableIncome">$0.00</span>
+            </div>
+            <div class="irs-row">
+              <span id="calcBracketLabel">Federal Income Tax (Progressive)</span>
+              <span class="irs-val" id="calcFedTax">$0.00</span>
+            </div>
+            <div class="irs-row" id="calcSeTaxRow" style="display:none;">
+              <span>Self-Employment Tax (15.3% &times; 92.35%)</span>
+              <span class="irs-val" id="calcSeTax">$0.00</span>
+            </div>
+            <div class="irs-row" id="calcStateTaxRow" style="display:none;">
+              <span>Estimated State Income Tax</span>
+              <span class="irs-val" id="calcStateTax">$0.00</span>
+            </div>
+            <div class="irs-row total-tax">
+              <span>Total Estimated Tax Owed</span>
+              <span class="irs-val" id="calcTotalTax">$0.00</span>
+            </div>
+          </div>
+
+          <p style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.6rem;" id="pub915Footnote">
+            Enter your Vine ETV or import your Amazon Vine spreadsheet to calculate exact taxes.
+          </p>
+        </section>
+
+        <!-- Monthly Cumulative Chart Card -->
+        <section class="card" aria-labelledby="chartHeading">
+          <div class="card-header">
+            <h2 class="card-title" id="chartHeading">3. Cumulative Tax vs. Savings Fund</h2>
+            <span style="font-size:0.75rem; color:var(--text-muted);">Monthly Pace</span>
+          </div>
+          <div class="chart-box">
+            <canvas id="taxChartCanvas"></canvas>
+          </div>
+          <div style="display:flex; justify-content:center; gap:1.25rem; margin-top:0.6rem; font-size:0.77rem;">
+            <span style="display:inline-flex; align-items:center; gap:0.35rem;">
+              <span style="width:12px; height:12px; border-radius:3px; background:#f59e0b; display:inline-block;"></span>
+              Est. Tax Liability
+            </span>
+            <span style="display:inline-flex; align-items:center; gap:0.35rem;">
+              <span style="width:12px; height:12px; border-radius:3px; background:#16a34a; display:inline-block;"></span>
+              Tax Savings Fund
+            </span>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Tabbed Vine ETV Ledger, Savings Deposits & Schedule C Expenses -->
+      <section class="card" aria-label="Ledgers and Logs">
+        <div class="tabs-bar" role="tablist">
+          <button type="button" class="tab-btn active" role="tab" aria-selected="true" data-tab="etvTab">
+            Vine ETV Ledger &amp; Import (<span id="tabEtvCount">0</span>)
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="savingsTab">
+            Tax Savings Deposits (<span id="tabSavingsCount">0</span>)
+          </button>
+          <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="expensesTab">
+            Schedule C Expenses (<span id="tabExpensesCount">0</span>)
+          </button>
+        </div>
+
+        <!-- ==================================================================
+             TAB 1: Vine ETV Ledger & XLSX/CSV Importer
+             ================================================================== -->
+        <div class="tab-panel active" id="etvTab" role="tabpanel">
+          <div class="report-dropzone" id="vineReportDropzone" role="button" tabindex="0" aria-label="Import Vine Report (.XLSX / .CSV)">
+            <div class="dropzone-info">
+              <div class="dropzone-icon" aria-hidden="true">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                  <polyline points="14 2 14 8 20 8"/>
+                  <line x1="12" y1="18" x2="12" y2="12"/>
+                  <polyline points="9 15 12 12 15 15"/>
+                </svg>
+              </div>
+              <div>
+                <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary);">
+                  Import Amazon Vine Itemized Report (.XLSX / .CSV)
+                </div>
+                <div style="font-size: 0.78rem; color: var(--text-secondary);">
+                  Drag &amp; drop your Vine Account spreadsheet here. Automatically excludes canceled orders and skips duplicates on re-import.
+                </div>
+              </div>
+            </div>
+            <div class="dropzone-actions" onclick="event.stopPropagation();">
+              <button type="button" class="btn btn-primary btn-sm" id="btnPickVineFile">Choose .XLSX / .CSV</button>
+              <button type="button" class="btn btn-sm" id="btnOpenCsvModal">Paste Rows</button>
+              <button type="button" class="btn btn-sm" id="btnOpenLumpSum">Quick YTD Lump Sum</button>
+              <input type="file" id="directReportFileInput" accept=".xlsx,.xls,.csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" style="display:none;" />
+            </div>
+          </div>
+
+          <form id="addEtvForm" class="inline-form-etv">
+            <div>
+              <label for="etvDate">Order Date</label>
+              <input type="date" id="etvDate" required />
+            </div>
+            <div class="span-full">
+              <label for="etvName">Product Name</label>
+              <input type="text" id="etvName" placeholder="e.g., Espresso Machine" required />
+            </div>
+            <div>
+              <label for="etvAsin">ASIN / Order #</label>
+              <input type="text" id="etvAsin" placeholder="B0XXXXXXX" />
+            </div>
+            <div>
+              <label for="etvAmount">ETV ($)</label>
+              <input type="number" id="etvAmount" step="0.01" min="0" placeholder="79.99" required />
+            </div>
+            <div>
+              <label for="etvStatus">Status</label>
+              <select id="etvStatus">
+                <option value="active">Active</option>
+                <option value="canceled">Canceled / Defective</option>
+              </select>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">+ Add Item</button>
+            </div>
+          </form>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:0.5rem; margin-bottom:0.65rem;">
+            <input type="text" id="etvSearchInput" placeholder="Search items by name, ASIN, order #, or status..." style="max-width: 340px;" />
+            <div style="display:flex; align-items:center; gap:0.65rem;">
+              <span style="font-size:0.78rem; color:var(--text-muted);" id="etvFilterSummary">Showing 0 items</span>
+              <button type="button" class="btn btn-danger-ghost btn-sm" id="btnClearYearEtv">Clear Year Items</button>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Product Name</th>
+                  <th>ASIN / Order #</th>
+                  <th>Status</th>
+                  <th class="num">ETV</th>
+                  <th style="width: 115px; text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="etvTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             TAB 2: Tax Savings Deposits Log
+             ================================================================== -->
+        <div class="tab-panel" id="savingsTab" role="tabpanel">
+          <form id="addDepositForm" class="inline-form">
+            <div>
+              <label for="depDate">Deposit Date</label>
+              <input type="date" id="depDate" required />
+            </div>
+            <div>
+              <label for="depAmount">Amount ($)</label>
+              <input type="number" id="depAmount" step="0.01" min="0.01" placeholder="50.00" required />
+            </div>
+            <div class="span-full">
+              <label for="depNote">Note / Savings Bucket</label>
+              <input type="text" id="depNote" placeholder="e.g., Weekly transfer to high-yield tax savings" />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-success" style="width: 100%;">+ Add Deposit</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Note / Savings Bucket</th>
+                  <th class="num">Amount</th>
+                  <th style="width: 110px; text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="depositsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ==================================================================
+             TAB 3: Schedule C Business Expenses Log
+             ================================================================== -->
+        <div class="tab-panel" id="expensesTab" role="tabpanel">
+          <div style="background:var(--bg-surface-alt); border:1px solid var(--border-subtle); border-radius:var(--radius-sm); padding:0.75rem 0.9rem; margin-bottom:0.9rem; font-size:0.81rem; color:var(--text-secondary);">
+            <strong>Schedule C Filers Only:</strong> Log ordinary and necessary business expenses (storage shelving, photography lighting, testing supplies, shipping/disposal fees, home office portion, etc.). These items automatically reduce Net Schedule C Profit when <strong>Standard Schedule C</strong> mode is selected.
+          </div>
+
+          <form id="addExpenseForm" class="inline-form-exp">
+            <div>
+              <label for="expDate">Expense Date</label>
+              <input type="date" id="expDate" required />
+            </div>
+            <div>
+              <label for="expCategory">IRS Category</label>
+              <select id="expCategory">
+                <option value="Supplies">Supplies &amp; Testing</option>
+                <option value="Office">Office / Storage</option>
+                <option value="Home Office">Home Office</option>
+                <option value="Equipment">Camera / Tech Gear</option>
+                <option value="Shipping / Disposal">Shipping / Disposal</option>
+                <option value="Other">Other Deductible</option>
+              </select>
+            </div>
+            <div class="span-full">
+              <label for="expNote">Description</label>
+              <input type="text" id="expNote" placeholder="e.g., Storage bins for 6-month Vine holding period" required />
+            </div>
+            <div>
+              <label for="expAmount">Amount ($)</label>
+              <input type="number" id="expAmount" step="0.01" min="0.01" placeholder="45.00" required />
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary" style="width: 100%;">+ Add Expense</button>
+            </div>
+          </form>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Date</th>
+                  <th>Category</th>
+                  <th>Description</th>
+                  <th class="num">Amount</th>
+                  <th style="width: 75px; text-align:right;">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="expensesTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Educational Tax Disclaimer -->
+    <footer class="disclaimer-box">
+      <strong>Community Disclaimer:</strong> This tool is an independent planning calculator created for Amazon Vine reviewers and is not affiliated with Amazon.com, Inc. or the IRS. Tax calculations use 2026 federal tax brackets, standard deductions, IRS Publication 915 Social Security formulas, and standard Self-Employment / Section 199A QBI rules for estimation purposes. Always consult a qualified CPA or tax professional regarding whether Hobby Income (Schedule 1) or Business Income (Schedule C) best fits your specific filing situation.
+    </footer>
+  </main>
+
+  <!-- ========================================================================
+       Modal: Paste CSV Rows
+       ======================================================================== -->
+  <div class="modal-backdrop" id="csvModal" role="dialog" aria-modal="true" aria-labelledby="csvModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title" id="csvModalTitle">Paste Vine Report Rows (.CSV / Tabular)</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseCsvModal">Close</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+        Paste rows copied from your Amazon Vine Itemized Report spreadsheet or from an exported tracker CSV.
+      </p>
+      <div class="form-group">
+        <label for="csvTextArea">CSV / Tab-Separated Rows</label>
+        <textarea id="csvTextArea" rows="7" placeholder="Order Number,ASIN,Product Name,Order Type,Order Date,Shipped Date,Cancelled Date,Estimated Tax Value"></textarea>
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button type="button" class="btn" id="btnCancelCsv">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnProcessCsv">Import Rows</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal: Quick YTD Lump Sum Entry
+       ======================================================================== -->
+  <div class="modal-backdrop" id="lumpSumModal" role="dialog" aria-modal="true" aria-labelledby="lumpSumTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title" id="lumpSumTitle">Quick YTD ETV Lump-Sum Entry</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseLumpModal">Close</button>
+      </div>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.75rem;">
+        Enter your Year-to-Date ETV total from your Amazon Vine Account tab if you want a quick estimate without uploading your full spreadsheet.
+      </p>
+      <div class="form-group">
+        <label for="lumpSumAmount">Current YTD Vine ETV ($)</label>
+        <input type="number" id="lumpSumAmount" step="0.01" min="0" placeholder="e.g., 4250.00" />
+      </div>
+      <div class="form-group">
+        <label for="lumpSumNote">Label</label>
+        <input type="text" id="lumpSumNote" value="YTD Vine ETV Balance (Account Tab Summary)" />
+      </div>
+      <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+        <button type="button" class="btn" id="btnCancelLump">Cancel</button>
+        <button type="button" class="btn btn-primary" id="btnSaveLump">Add YTD Balance</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       Modal: Edit / Confirm Action
+       ======================================================================== -->
+  <div class="modal-backdrop" id="editModal" role="dialog" aria-modal="true" aria-labelledby="editModalTitle">
+    <div class="modal-card">
+      <div class="card-header">
+        <h3 class="card-title" id="editModalTitle">Edit Entry</h3>
+        <button type="button" class="btn btn-sm" id="btnCloseEditModal">Close</button>
+      </div>
+      <div id="editModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast" id="toastBanner" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       2026 IRS Tax Constants & Zero-Data Clean Initial State
+       ======================================================================== */
+    const STORAGE_KEY = "vine_tax_tracker_community_v1";
+    const OASDI_WAGE_CAP_2026 = 184500;
+
+    const IRS_2026_TABLES = {
+      mfj: {
+        label: "Married Filing Jointly",
+        stdDeduction: 32200,
+        seniorAddon: 1650,
+        ssBase: 32000,
+        ssUpper: 44000,
+        brackets: [
+          { upTo: 24800, rate: 0.10 },
+          { upTo: 100800, rate: 0.12 },
+          { upTo: 211400, rate: 0.22 },
+          { upTo: 403550, rate: 0.24 },
+          { upTo: 512450, rate: 0.32 },
+          { upTo: 768700, rate: 0.35 },
+          { upTo: Infinity, rate: 0.37 }
+        ]
+      },
+      single: {
+        label: "Single",
+        stdDeduction: 16100,
+        seniorAddon: 2050,
+        ssBase: 25000,
+        ssUpper: 34000,
+        brackets: [
+          { upTo: 12400, rate: 0.10 },
+          { upTo: 50400, rate: 0.12 },
+          { upTo: 105700, rate: 0.22 },
+          { upTo: 201775, rate: 0.24 },
+          { upTo: 256225, rate: 0.32 },
+          { upTo: 640600, rate: 0.35 },
+          { upTo: Infinity, rate: 0.37 }
+        ]
+      },
+      hoh: {
+        label: "Head of Household",
+        stdDeduction: 24150,
+        seniorAddon: 2050,
+        ssBase: 25000,
+        ssUpper: 34000,
+        brackets: [
+          { upTo: 17700, rate: 0.10 },
+          { upTo: 67450, rate: 0.12 },
+          { upTo: 105700, rate: 0.22 },
+          { upTo: 201750, rate: 0.24 },
+          { upTo: 256200, rate: 0.32 },
+          { upTo: 640600, rate: 0.35 },
+          { upTo: Infinity, rate: 0.37 }
+        ]
+      },
+      mfs: {
+        label: "Married Filing Separately",
+        stdDeduction: 16100,
+        seniorAddon: 1650,
+        ssBase: 0,
+        ssUpper: 0,
+        brackets: [
+          { upTo: 12400, rate: 0.10 },
+          { upTo: 50400, rate: 0.12 },
+          { upTo: 105700, rate: 0.22 },
+          { upTo: 201775, rate: 0.24 },
+          { upTo: 256225, rate: 0.32 },
+          { upTo: 384350, rate: 0.35 },
+          { upTo: Infinity, rate: 0.37 }
+        ]
+      }
+    };
+
+    function createBlankYearState() {
+      return {
+        settings: {
+          filingStatus: "mfj",
+          stdDeduction: 32200,
+          seniorBonus: false,
+          seniorCount: 1,
+          classification: "hobby",
+          schedCLumpExpense: 0,
+          w2Wages: 0,
+          qbiEnabled: true,
+          stateRate: 0,
+          ssAnnual: 0,
+          otherIncome: 0
+        },
+        deposits: [],
+        etvItems: [],
+        expenses: []
+      };
+    }
+
+    function createCleanAppState() {
+      return {
+        theme: "light",
+        activeYear: "2026",
+        years: {
+          "2026": createBlankYearState(),
+          "2027": createBlankYearState()
+        }
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.years) {
+            if (!parsed.years["2026"]) parsed.years["2026"] = createBlankYearState();
+            if (!parsed.years["2027"]) parsed.years["2027"] = createBlankYearState();
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.warn("Could not load saved state:", err);
+      }
+      return createCleanAppState();
+    }
+
+    let appState = loadState();
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+      } catch (err) {
+        console.warn("Could not save state:", err);
+      }
+    }
+
+    function getCurrentYearData() {
+      const yr = appState.activeYear || "2026";
+      if (!appState.years[yr]) {
+        appState.years[yr] = createBlankYearState();
+      }
+      if (!Array.isArray(appState.years[yr].expenses)) {
+        appState.years[yr].expenses = [];
+      }
+      return appState.years[yr];
+    }
+
+    function generateId() {
+      return "id-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+    }
+
+    function formatCurrency(val) {
+      const num = Number(val) || 0;
+      return num.toLocaleString("en-US", {
+        style: "currency",
+        currency: "USD",
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const banner = document.getElementById("toastBanner");
+      if (!banner) return;
+      banner.textContent = msg;
+      banner.classList.add("show");
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => banner.classList.remove("show"), 4200);
+    }
+
+    /* ========================================================================
+       Exact IRS Tax Engine (Supports BOTH Hobby Income & Standard Schedule C)
+       ======================================================================== */
+    function computeProgressiveFedTax(taxableIncome, brackets) {
+      if (taxableIncome <= 0) return { tax: 0, topRate: 0 };
+      let remaining = taxableIncome;
+      let prevCap = 0;
+      let totalTax = 0;
+      let topRate = brackets[0].rate;
+
+      for (const b of brackets) {
+        const span = b.upTo - prevCap;
+        const taxedInBracket = Math.min(remaining, span);
+        if (taxedInBracket > 0) {
+          totalTax += taxedInBracket * b.rate;
+          topRate = b.rate;
+          remaining -= taxedInBracket;
+        }
+        prevCap = b.upTo;
+        if (remaining <= 0) break;
+      }
+      return { tax: totalTax, topRate };
+    }
+
+    function calculateForMode(yearData, yearStr, modeOverride) {
+      const s = yearData.settings;
+      const mode = modeOverride || s.classification || "hobby";
+      const isBusiness = mode === "business";
+      const statusKey = IRS_2026_TABLES[s.filingStatus] ? s.filingStatus : "mfj";
+      const table = IRS_2026_TABLES[statusKey];
+
+      let netEtv = 0;
+      let canceledEtv = 0;
+      let activeCount = 0;
+      let canceledCount = 0;
+
+      for (const item of yearData.etvItems) {
+        const amt = Number(item.amount) || 0;
+        if (item.status === "canceled") {
+          canceledEtv += amt;
+          canceledCount++;
+        } else {
+          netEtv += amt;
+          activeCount++;
+        }
+      }
+
+      // Schedule C Expenses (Lump Sum + Itemized Log)
+      let itemizedExpenseTotal = 0;
+      for (const exp of (yearData.expenses || [])) {
+        itemizedExpenseTotal += Math.max(0, Number(exp.amount) || 0);
+      }
+      const lumpExpense = Math.max(0, Number(s.schedCLumpExpense) || 0);
+      const totalSchedCExpenses = isBusiness ? (lumpExpense + itemizedExpenseTotal) : 0;
+      const netSchedCProfit = isBusiness ? Math.max(0, netEtv - totalSchedCExpenses) : netEtv;
+
+      // Self-Employment Tax (12.4% OASDI up to $184,500 cap + 2.9% Medicare on 92.35% of Net Profit)
+      let seTax = 0;
+      if (isBusiness && netSchedCProfit >= 400) {
+        const seNetEarnings = netSchedCProfit * 0.9235;
+        const w2Wages = Math.max(0, Number(s.w2Wages) || 0);
+        const remainingOasdiCap = Math.max(0, OASDI_WAGE_CAP_2026 - w2Wages);
+        const oasdiTaxable = Math.min(seNetEarnings, remainingOasdiCap);
+        const oasdiTax = oasdiTaxable * 0.124;
+        const medicareTax = seNetEarnings * 0.029;
+        seTax = oasdiTax + medicareTax;
+      }
+      const halfSeDeduction = seTax * 0.5;
+
+      // IRS Publication 915 Social Security Benefits Worksheet
+      const ssAnnual = Math.max(0, Number(s.ssAnnual) || 0);
+      const otherIncome = Math.max(0, Number(s.otherIncome) || 0);
+      const nonSsIncome = Math.max(0, netSchedCProfit + otherIncome - halfSeDeduction);
+      const combinedIncome = ssAnnual * 0.5 + nonSsIncome;
+
+      let taxableSs = 0;
+      let ssTierText = "0% SS Taxed";
+
+      if (ssAnnual > 0) {
+        if (statusKey === "mfs") {
+          // Married Filing Separately living together: 85% applies from $0
+          taxableSs = Math.min(0.85 * ssAnnual, 0.85 * combinedIncome);
+          ssTierText = "MFS Pub 915 Rule";
+        } else if (combinedIncome <= table.ssBase) {
+          taxableSs = 0;
+          ssTierText = "0% SS Taxed (Below Threshold)";
+        } else if (combinedIncome <= table.ssUpper) {
+          taxableSs = Math.min(0.5 * ssAnnual, 0.5 * (combinedIncome - table.ssBase));
+          ssTierText = "Up to 50% Tier (Pub 915)";
+        } else {
+          const baseTierCap = Math.min(0.5 * ssAnnual, 0.5 * (table.ssUpper - table.ssBase));
+          taxableSs = Math.min(0.85 * ssAnnual, baseTierCap + 0.85 * (combinedIncome - table.ssUpper));
+          ssTierText = "Up to 85% Tier (Pub 915)";
+        }
+      }
+
+      const agi = nonSsIncome + taxableSs;
+
+      // Standard Deduction + optional 65+/Blind bonus
+      const baseStdDed = Math.max(0, Number(s.stdDeduction) || 0);
+      const count65 = statusKey === "mfj" ? (Number(s.seniorCount) || 1) : 1;
+      const seniorAddonTotal = s.seniorBonus ? table.seniorAddon * count65 : 0;
+      const effectiveStdDeduction = baseStdDed + seniorAddonTotal;
+
+      const taxableBeforeQbi = Math.max(0, agi - effectiveStdDeduction);
+
+      // Section 199A 20% QBI Deduction (Schedule C only, capped at 20% of taxable income before QBI)
+      const qbiBase = Math.max(0, netSchedCProfit - halfSeDeduction);
+      const qbiDeduction = (isBusiness && s.qbiEnabled !== false && taxableBeforeQbi > 0)
+        ? 0.20 * Math.min(qbiBase, taxableBeforeQbi)
+        : 0;
+
+      const taxableIncome = Math.max(0, taxableBeforeQbi - qbiDeduction);
+      const { tax: federalTax, topRate } = computeProgressiveFedTax(taxableIncome, table.brackets);
+
+      const stateRatePct = Math.max(0, Number(s.stateRate) || 0);
+      const stateTax = taxableIncome * (stateRatePct / 100);
+
+      const estimatedTax = federalTax + seTax + stateTax;
+      const effectiveRateOnEtv = netEtv > 0 ? (estimatedTax / netEtv) * 100 : 0;
+
+      return {
+        mode,
+        isBusiness,
+        statusKey,
+        statusLabel: table.label,
+        netEtv,
+        canceledEtv,
+        activeCount,
+        canceledCount,
+        itemizedExpenseTotal,
+        lumpExpense,
+        totalSchedCExpenses,
+        netSchedCProfit,
+        ssAnnual,
+        otherIncome,
+        combinedIncome,
+        taxableSs,
+        ssTierText,
+        seTax,
+        halfSeDeduction,
+        agi,
+        effectiveStdDeduction,
+        qbiDeduction,
+        taxableIncome,
+        federalTax,
+        topMarginalPct: topRate * 100,
+        stateTax,
+        estimatedTax,
+        effectiveRateOnEtv
+      };
+    }
+
+    function calculateMetrics(yearData, yearStr) {
+      const primary = calculateForMode(yearData, yearStr, yearData.settings.classification);
+      const hobbyCompare = calculateForMode(yearData, yearStr, "hobby");
+      const schedCCompare = calculateForMode(yearData, yearStr, "business");
+
+      let totalSaved = 0;
+      let latestDeposit = null;
+      for (const dep of yearData.deposits) {
+        totalSaved += Number(dep.amount) || 0;
+        if (!latestDeposit || (dep.date || "") >= (latestDeposit.date || "")) {
+          latestDeposit = dep;
+        }
+      }
+
+      const gap = Math.max(0, primary.estimatedTax - totalSaved);
+      const surplus = Math.max(0, totalSaved - primary.estimatedTax);
+      const coveragePct = primary.estimatedTax > 0
+        ? Math.min(100, (totalSaved / primary.estimatedTax) * 100)
+        : (totalSaved > 0 ? 100 : 0);
+
+      const dueYear = parseInt(yearStr, 10) + 1;
+      const deadlineDate = new Date(`${dueYear}-04-15T23:59:59`);
+      const now = new Date();
+      const msPerDay = 1000 * 60 * 60 * 24;
+      const daysLeft = Math.max(0, Math.ceil((deadlineDate - now) / msPerDay));
+      const monthsLeft = Math.max(1, Math.ceil(daysLeft / 30.4375));
+      const monthlyTarget = gap > 0 ? gap / monthsLeft : 0;
+
+      return {
+        ...primary,
+        hobbyCompare,
+        schedCCompare,
+        totalSaved,
+        latestDeposit,
+        gap,
+        surplus,
+        coveragePct,
+        daysLeft,
+        monthsLeft,
+        monthlyTarget
+      };
+    }
+
+    /* ========================================================================
+       Monthly Cumulative Canvas Chart
+       ======================================================================== */
+    function drawMonthlyChart(yearData, metrics) {
+      const canvas = document.getElementById("taxChartCanvas");
+      if (!canvas) return;
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      if (rect.width === 0 || rect.height === 0) return;
+
+      canvas.width = rect.width * dpr;
+      canvas.height = rect.height * dpr;
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+
+      const width = rect.width;
+      const height = rect.height;
+      const padLeft = 58;
+      const padRight = 14;
+      const padTop = 16;
+      const padBottom = 26;
+      const plotW = width - padLeft - padRight;
+      const plotH = height - padTop - padBottom;
+
+      const isDark = appState.theme === "dark";
+      const gridColor = isDark ? "#24314d" : "#e2e8f0";
+      const labelColor = isDark ? "#94a3b8" : "#64748b";
+
+      const monthlyEtv = new Array(12).fill(0);
+      const monthlySavings = new Array(12).fill(0);
+
+      for (const item of yearData.etvItems) {
+        if (item.status === "canceled") continue;
+        const m = parseInt((item.date || "").split("-")[1], 10);
+        if (m >= 1 && m <= 12) {
+          monthlyEtv[m - 1] += Number(item.amount) || 0;
+        }
+      }
+
+      for (const dep of yearData.deposits) {
+        const m = parseInt((dep.date || "").split("-")[1], 10);
+        if (m >= 1 && m <= 12) {
+          monthlySavings[m - 1] += Number(dep.amount) || 0;
+        }
+      }
+
+      const cumTax = [];
+      const cumSavings = [];
+      let runEtv = 0;
+      let runSav = 0;
+
+      for (let i = 0; i < 12; i++) {
+        runEtv += monthlyEtv[i];
+        runSav += monthlySavings[i];
+        const shareOfYearEtv = metrics.netEtv > 0 ? runEtv / metrics.netEtv : 0;
+        cumTax.push(metrics.estimatedTax * shareOfYearEtv);
+        cumSavings.push(runSav);
+      }
+
+      const maxVal = Math.max(100, ...cumTax, ...cumSavings) * 1.15;
+
+      ctx.clearRect(0, 0, width, height);
+      ctx.font = "11px -apple-system, BlinkMacSystemFont, sans-serif";
+      ctx.textAlign = "right";
+      ctx.textBaseline = "middle";
+
+      const steps = 4;
+      for (let s = 0; s <= steps; s++) {
+        const val = (maxVal / steps) * s;
+        const y = padTop + plotH - (s / steps) * plotH;
+        ctx.strokeStyle = gridColor;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, y);
+        ctx.lineTo(width - padRight, y);
+        ctx.stroke();
+
+        ctx.fillStyle = labelColor;
+        ctx.fillText("$" + Math.round(val).toLocaleString(), padLeft - 8, y);
+      }
+
+      const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+      const groupW = plotW / 12;
+      const barW = Math.max(4, Math.min(12, groupW * 0.34));
+
+      ctx.textAlign = "center";
+      ctx.textBaseline = "top";
+
+      for (let i = 0; i < 12; i++) {
+        const centerX = padLeft + groupW * i + groupW / 2;
+
+        const taxH = (cumTax[i] / maxVal) * plotH;
+        ctx.fillStyle = "#f59e0b";
+        ctx.fillRect(centerX - barW - 1, padTop + plotH - taxH, barW, taxH);
+
+        const savH = (cumSavings[i] / maxVal) * plotH;
+        ctx.fillStyle = "#16a34a";
+        ctx.fillRect(centerX + 1, padTop + plotH - savH, barW, savH);
+
+        ctx.fillStyle = labelColor;
+        ctx.fillText(monthNames[i], centerX, padTop + plotH + 7);
+      }
+    }
+
+    /* ========================================================================
+       Modals (Edit Deposit & Confirm Action — No alert/confirm used)
+       ======================================================================== */
+    function closeEditModal() {
+      document.getElementById("editModal").classList.remove("open");
+      document.getElementById("editModalBody").innerHTML = "";
+    }
+
+    function openEditDepositModal(depositId) {
+      const data = getCurrentYearData();
+      const dep = data.deposits.find(d => d.id === depositId);
+      if (!dep) return;
+
+      document.getElementById("editModalTitle").textContent = "Edit Tax Savings Deposit";
+      const body = document.getElementById("editModalBody");
+      body.innerHTML = `
+        <form id="modalEditDepForm">
+          <div class="form-group">
+            <label for="editDepDate">Date</label>
+            <input type="date" id="editDepDate" value="${escapeHtml(dep.date)}" required />
+          </div>
+          <div class="form-group">
+            <label for="editDepAmount">Amount ($)</label>
+            <input type="number" id="editDepAmount" step="0.01" min="0.01" value="${Number(dep.amount).toFixed(2)}" required />
+          </div>
+          <div class="form-group">
+            <label for="editDepNote">Note / Savings Bucket</label>
+            <input type="text" id="editDepNote" value="${escapeHtml(dep.note)}" />
+          </div>
+          <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+            <button type="button" class="btn" id="btnCancelEditDep">Cancel</button>
+            <button type="submit" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      `;
+      document.getElementById("editModal").classList.add("open");
+      document.getElementById("btnCancelEditDep").addEventListener("click", closeEditModal);
+      document.getElementById("modalEditDepForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const newAmt = parseFloat(document.getElementById("editDepAmount").value);
+        if (isNaN(newAmt) || newAmt <= 0) return;
+        dep.date = document.getElementById("editDepDate").value;
+        dep.amount = newAmt;
+        dep.note = document.getElementById("editDepNote").value.trim() || "Tax Savings Deposit";
+        saveState();
+        closeEditModal();
+        renderAll();
+        showToast("Deposit updated.");
+      });
+    }
+
+    function openConfirmModal(title, message, confirmLabel, onConfirm) {
+      document.getElementById("editModalTitle").textContent = title;
+      const body = document.getElementById("editModalBody");
+      body.innerHTML = `
+        <p style="font-size:0.88rem; color:var(--text-secondary); margin-bottom:1rem;">${escapeHtml(message)}</p>
+        <div style="display:flex; justify-content:flex-end; gap:0.5rem;">
+          <button type="button" class="btn" id="btnCancelConfirm">Cancel</button>
+          <button type="button" class="btn btn-primary" style="background:var(--danger); border-color:var(--danger);" id="btnDoConfirm">${escapeHtml(confirmLabel)}</button>
+        </div>
+      `;
+      document.getElementById("editModal").classList.add("open");
+      document.getElementById("btnCancelConfirm").addEventListener("click", closeEditModal);
+      document.getElementById("btnDoConfirm").addEventListener("click", () => {
+        closeEditModal();
+        onConfirm();
+      });
+    }
+
+    /* ========================================================================
+       Full UI Render Pipeline
+       ======================================================================== */
+    function renderAll() {
+      document.documentElement.setAttribute("data-theme", appState.theme || "light");
+      document.getElementById("btnThemeToggle").textContent = appState.theme === "dark" ? "Light Mode" : "Dark Mode";
+
+      const yr = appState.activeYear || "2026";
+      document.getElementById("taxYearSelect").value = yr;
+
+      const data = getCurrentYearData();
+      const s = data.settings;
+      const m = calculateMetrics(data, yr);
+
+      // Sync Settings Controls
+      document.getElementById("filingStatusSelect").value = m.statusKey;
+      document.getElementById("stdDeductionInput").value = s.stdDeduction;
+      document.getElementById("seniorBonusCheck").checked = Boolean(s.seniorBonus);
+      document.getElementById("seniorBonusLabel").textContent =
+        (m.statusKey === "mfj" || m.statusKey === "mfs")
+          ? "Add 65+ / Blind Additional Standard Deduction (+$1,650 per spouse)"
+          : "Add 65+ / Blind Additional Standard Deduction (+$2,050)";
+      document.getElementById("seniorCountRow").style.display =
+        s.seniorBonus && m.statusKey === "mfj" ? "grid" : "none";
+      document.getElementById("seniorCountSelect").value = String(s.seniorCount || 1);
+
+      document.getElementById("ssAnnualInput").value = s.ssAnnual;
+      document.getElementById("otherIncomeInput").value = s.otherIncome;
+      document.getElementById("stateRateInput").value = s.stateRate;
+
+      document.getElementById("btnClassHobby").classList.toggle("active", !m.isBusiness);
+      document.getElementById("btnClassBusiness").classList.toggle("active", m.isBusiness);
+
+      // Schedule C Controls
+      const schedCBox = document.getElementById("scheduleCOptionsBox");
+      schedCBox.style.display = m.isBusiness ? "block" : "none";
+      document.getElementById("schedCLumpExpenseInput").value = s.schedCLumpExpense || 0;
+      document.getElementById("w2WagesInput").value = s.w2Wages || 0;
+      document.getElementById("qbiDeductionCheck").checked = s.qbiEnabled !== false;
+      document.getElementById("schedCProfitBadge").textContent = `Net Profit: ${formatCurrency(m.netSchedCProfit)}`;
+      document.getElementById("schedCItemizedNote").innerHTML =
+        `Itemized expenses in Tab 3: <strong>${formatCurrency(m.itemizedExpenseTotal)}</strong> &bull; Total Schedule C Deductions: <strong>${formatCurrency(m.totalSchedCExpenses)}</strong>`;
+
+      // Side-by-side comparison tiles
+      document.getElementById("compareHobbyTile").classList.toggle("active-mode", !m.isBusiness);
+      document.getElementById("compareSchedCTile").classList.toggle("active-mode", m.isBusiness);
+      document.getElementById("compareHobbyTax").textContent = formatCurrency(m.hobbyCompare.estimatedTax);
+      document.getElementById("compareHobbySub").textContent =
+        `${m.hobbyCompare.effectiveRateOnEtv.toFixed(1)}% eff. rate • 0% SE tax`;
+      document.getElementById("compareSchedCTax").textContent = formatCurrency(m.schedCCompare.estimatedTax);
+      document.getElementById("compareSchedCSub").textContent =
+        `${m.schedCCompare.effectiveRateOnEtv.toFixed(1)}% eff. rate • SE: ${formatCurrency(m.schedCCompare.seTax)}`;
+
+      // KPI Summary Cards
+      document.getElementById("statActiveBadge").textContent = `${m.activeCount.toLocaleString()} active`;
+      document.getElementById("statNetEtv").textContent = formatCurrency(m.netEtv);
+      document.getElementById("statEtvSub").textContent =
+        `${m.canceledCount} canceled item${m.canceledCount === 1 ? "" : "s"} (${formatCurrency(m.canceledEtv)} excluded)`;
+
+      document.getElementById("statModeBadge").textContent = m.isBusiness ? "Schedule C Mode" : "Hobby Mode";
+      document.getElementById("statEstTax").textContent = formatCurrency(m.estimatedTax);
+      document.getElementById("statTaxRateSub").textContent =
+        `${m.effectiveRateOnEtv.toFixed(2)}% effective rate on Net ETV`;
+
+      document.getElementById("statDepositsBadge").textContent =
+        `${data.deposits.length} deposit${data.deposits.length === 1 ? "" : "s"}`;
+      document.getElementById("statTotalSaved").textContent = formatCurrency(m.totalSaved);
+      document.getElementById("statLastDepositSub").textContent = m.latestDeposit
+        ? `Latest: ${formatCurrency(m.latestDeposit.amount)} on ${m.latestDeposit.date}`
+        : "No deposits logged yet";
+
+      const gapLabel = document.getElementById("statGapLabel");
+      const gapValue = document.getElementById("statGapValue");
+      const monthlyBadge = document.getElementById("statMonthlyBadge");
+      if (m.surplus > 0 && m.estimatedTax > 0) {
+        gapLabel.textContent = "Tax Fund Surplus";
+        gapValue.className = "stat-value text-success";
+        gapValue.textContent = "+" + formatCurrency(m.surplus);
+        monthlyBadge.textContent = "100% Funded";
+        document.getElementById("statMonthlyTarget").textContent = "Your estimated tax bill is fully covered!";
+      } else if (m.estimatedTax === 0) {
+        gapLabel.textContent = "Remaining Tax Gap";
+        gapValue.className = "stat-value text-success";
+        gapValue.textContent = "$0.00";
+        monthlyBadge.textContent = "$0/mo";
+        document.getElementById("statMonthlyTarget").textContent =
+          m.netEtv === 0 ? "Import your Vine report or add items to begin" : "Income is sheltered by deductions";
+      } else {
+        gapLabel.textContent = "Remaining Tax Gap";
+        gapValue.className = "stat-value text-accent";
+        gapValue.textContent = formatCurrency(m.gap);
+        monthlyBadge.textContent = `${formatCurrency(m.monthlyTarget)}/mo`;
+        document.getElementById("statMonthlyTarget").textContent =
+          `Save ~${formatCurrency(m.monthlyTarget)}/mo over ${m.monthsLeft} mo (by Apr 15, ${parseInt(yr, 10) + 1})`;
+      }
+
+      // Progress Bar
+      document.getElementById("progressHeadline").textContent =
+        `Tax Savings Progress: ${Math.round(m.coveragePct)}% Covered`;
+      document.getElementById("deadlineCountdown").textContent =
+        `(${m.daysLeft} days until Apr 15, ${parseInt(yr, 10) + 1} filing deadline)`;
+      document.getElementById("progressFraction").textContent =
+        `${formatCurrency(m.totalSaved)} / ${formatCurrency(m.estimatedTax)}`;
+      document.getElementById("progressBarFill").style.width = `${m.coveragePct}%`;
+
+      // Line-by-Line IRS Calculation Card
+      document.getElementById("worksheetModeBadge").textContent = m.isBusiness ? "Schedule C (Business)" : "Hobby (Schedule 1)";
+      document.getElementById("calcNetEtv").textContent = formatCurrency(m.netEtv);
+
+      document.getElementById("calcSchedCExpRow").style.display = m.isBusiness ? "flex" : "none";
+      document.getElementById("calcNetProfitRow").style.display = m.isBusiness ? "flex" : "none";
+      document.getElementById("calcSchedCExp").textContent = "-" + formatCurrency(m.totalSchedCExpenses);
+      document.getElementById("calcNetProfit").textContent = formatCurrency(m.netSchedCProfit);
+
+      const ssPctTaxed = m.ssAnnual > 0 ? ((m.taxableSs / m.ssAnnual) * 100).toFixed(1) : "0.0";
+      document.getElementById("calcSsLabel").textContent =
+        m.ssAnnual > 0 ? `Taxable Social Security (${ssPctTaxed}% of ${formatCurrency(m.ssAnnual).replace(".00", "")})` : "Taxable Social Security (Pub 915)";
+      document.getElementById("calcTaxableSs").textContent = formatCurrency(m.taxableSs);
+      document.getElementById("calcOtherInc").textContent = formatCurrency(m.otherIncome);
+
+      document.getElementById("calcSeDedRow").style.display = m.isBusiness ? "flex" : "none";
+      document.getElementById("calcSeTaxRow").style.display = m.isBusiness ? "flex" : "none";
+      document.getElementById("calcSeDed").textContent = "-" + formatCurrency(m.halfSeDeduction);
+      document.getElementById("calcSeTax").textContent = formatCurrency(m.seTax);
+
+      document.getElementById("calcAgi").textContent = formatCurrency(m.agi);
+      document.getElementById("calcStdDedLabel").textContent =
+        `Less: Standard Deduction (${m.statusKey.toUpperCase()})`;
+      document.getElementById("calcStdDed").textContent = "-" + formatCurrency(m.effectiveStdDeduction);
+
+      document.getElementById("calcQbiRow").style.display = (m.isBusiness && s.qbiEnabled !== false) ? "flex" : "none";
+      document.getElementById("calcQbiDed").textContent = "-" + formatCurrency(m.qbiDeduction);
+
+      document.getElementById("calcTaxableIncome").textContent = formatCurrency(m.taxableIncome);
+
+      document.getElementById("calcBracketLabel").textContent =
+        m.taxableIncome > 0
+          ? `Federal Income Tax (${m.topMarginalPct.toFixed(0)}% Top Marginal Bracket)`
+          : "Federal Income Tax ($0 Taxable Income)";
+      document.getElementById("calcFedTax").textContent = formatCurrency(m.federalTax);
+
+      const stateRow = document.getElementById("calcStateTaxRow");
+      if ((Number(s.stateRate) || 0) > 0) {
+        stateRow.style.display = "flex";
+        document.getElementById("calcStateTax").textContent = formatCurrency(m.stateTax);
+      } else {
+        stateRow.style.display = "none";
+      }
+
+      document.getElementById("calcTotalTax").textContent = formatCurrency(m.estimatedTax);
+      document.getElementById("pub915Footnote").textContent = m.ssAnnual > 0
+        ? `IRS Pub 915 Combined Income: ${formatCurrency(m.combinedIncome)} (${m.ssTierText}).`
+        : `Standard deduction shelters the first ${formatCurrency(m.effectiveStdDeduction)} of AGI.`;
+
+      // Tab Counts
+      document.getElementById("tabEtvCount").textContent = data.etvItems.length.toLocaleString();
+      document.getElementById("tabSavingsCount").textContent = data.deposits.length.toLocaleString();
+      document.getElementById("tabExpensesCount").textContent = (data.expenses || []).length.toLocaleString();
+
+      // Render ETV Table
+      const etvBody = document.getElementById("etvTableBody");
+      const query = (document.getElementById("etvSearchInput").value || "").trim().toLowerCase();
+      const filteredEtv = data.etvItems.filter(it => {
+        if (!query) return true;
+        return (
+          (it.name || "").toLowerCase().includes(query) ||
+          (it.asin || "").toLowerCase().includes(query) ||
+          (it.status || "").toLowerCase().includes(query) ||
+          (it.date || "").includes(query)
+        );
+      });
+
+      const sortedEtv = [...filteredEtv].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      const displaySlice = sortedEtv.slice(0, 300);
+
+      document.getElementById("etvFilterSummary").textContent =
+        sortedEtv.length > 300
+          ? `Showing latest 300 of ${sortedEtv.length.toLocaleString()} matching items (use search to filter all)`
+          : `Showing ${sortedEtv.length.toLocaleString()} item${sortedEtv.length === 1 ? "" : "s"}`;
+
+      if (displaySlice.length === 0) {
+        etvBody.innerHTML = `<tr><td colspan="6" style="text-align:center; color:var(--text-muted); padding:1.4rem;">No Vine ETV items logged for ${yr} yet. Drop your Amazon Vine <strong>.XLSX</strong> or <strong>.CSV</strong> report above, or add an item manually.</td></tr>`;
+      } else {
+        etvBody.innerHTML = displaySlice
+          .map(it => {
+            const isCanceled = it.status === "canceled";
+            return `
+              <tr class="${isCanceled ? "row-canceled" : ""}">
+                <td style="white-space:nowrap;">${escapeHtml(it.date)}</td>
+                <td style="max-width:340px;">${escapeHtml(it.name)}</td>
+                <td style="font-family:var(--font-mono); font-size:0.78rem;">${escapeHtml(it.asin || "-")}</td>
+                <td>
+                  <span class="badge ${isCanceled ? "badge-danger" : "badge-success"}">
+                    ${isCanceled ? "Canceled" : "Active"}
+                  </span>
+                </td>
+                <td class="num" style="font-weight:700;">${formatCurrency(it.amount)}</td>
+                <td style="text-align:right; white-space:nowrap;">
+                  <button type="button" class="btn btn-sm" data-toggle-etv="${escapeHtml(it.id)}">
+                    ${isCanceled ? "Restore" : "Cancel"}
+                  </button>
+                  <button type="button" class="btn btn-danger-ghost btn-sm" data-del-etv="${escapeHtml(it.id)}">Del</button>
+                </td>
+              </tr>
+            `;
+          })
+          .join("");
+      }
+
+      // Render Deposits Table
+      const depBody = document.getElementById("depositsTableBody");
+      if (data.deposits.length === 0) {
+        depBody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:var(--text-muted); padding:1.3rem;">No tax savings deposits logged for ${yr} yet. Log your first deposit above!</td></tr>`;
+      } else {
+        const sortedDeps = [...data.deposits].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        depBody.innerHTML = sortedDeps
+          .map(dep => `
+            <tr>
+              <td style="white-space:nowrap;">${escapeHtml(dep.date)}</td>
+              <td>${escapeHtml(dep.note)}</td>
+              <td class="num text-success" style="font-weight:700;">${formatCurrency(dep.amount)}</td>
+              <td style="text-align:right; white-space:nowrap;">
+                <button type="button" class="btn btn-sm" data-edit-dep="${escapeHtml(dep.id)}">Edit</button>
+                <button type="button" class="btn btn-danger-ghost btn-sm" data-del-dep="${escapeHtml(dep.id)}">Del</button>
+              </td>
+            </tr>
+          `)
+          .join("");
+      }
+
+      // Render Schedule C Expenses Table
+      const expBody = document.getElementById("expensesTableBody");
+      const expList = data.expenses || [];
+      if (expList.length === 0) {
+        expBody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:1.3rem;">No itemized Schedule C expenses logged for ${yr} yet.</td></tr>`;
+      } else {
+        const sortedExp = [...expList].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+        expBody.innerHTML = sortedExp
+          .map(exp => `
+            <tr>
+              <td style="white-space:nowrap;">${escapeHtml(exp.date)}</td>
+              <td><span class="badge badge-purple">${escapeHtml(exp.category)}</span></td>
+              <td>${escapeHtml(exp.note)}</td>
+              <td class="num" style="font-weight:700;">${formatCurrency(exp.amount)}</td>
+              <td style="text-align:right;">
+                <button type="button" class="btn btn-danger-ghost btn-sm" data-del-exp="${escapeHtml(exp.id)}">Del</button>
+              </td>
+            </tr>
+          `)
+          .join("");
+      }
+
+      drawMonthlyChart(data, m);
+    }
+
+    /* ========================================================================
+       Offline .XLSX (ZIP/Deflate/XML) & .CSV Importer
+       ======================================================================== */
+    function parseDelimitedLine(line, delimiter) {
+      const result = [];
+      let current = "";
+      let inQuotes = false;
+      for (let i = 0; i < line.length; i++) {
+        const ch = line[i];
+        if (ch === '"') {
+          if (inQuotes && line[i + 1] === '"') {
+            current += '"';
+            i++;
+          } else {
+            inQuotes = !inQuotes;
+          }
+        } else if (ch === delimiter && !inQuotes) {
+          result.push(current.trim());
+          current = "";
+        } else {
+          current += ch;
+        }
+      }
+      result.push(current.trim());
+      return result;
+    }
+
+    function normalizeDateString(raw) {
+      if (raw === null || raw === undefined || raw === "") {
+        return new Date().toISOString().slice(0, 10);
+      }
+      if (typeof raw === "number" && raw > 20000 && raw < 90000) {
+        const utcDays = Math.floor(raw - 25569);
+        const dt = new Date(utcDays * 86400 * 1000);
+        if (!isNaN(dt.getTime())) return dt.toISOString().slice(0, 10);
+      }
+      const str = String(raw).trim();
+      const cleaned = str.split("T")[0].split(" ")[0].trim();
+      if (/^\d{4}-\d{2}-\d{2}$/.test(cleaned)) return cleaned;
+      const slashParts = cleaned.split("/");
+      if (slashParts.length === 3) {
+        const [m, d, y] = slashParts;
+        const fullY = y.length === 2 ? "20" + y : y;
+        return `${fullY}-${m.padStart(2, "0")}-${d.padStart(2, "0")}`;
+      }
+      const parsed = new Date(str);
+      return isNaN(parsed.getTime()) ? new Date().toISOString().slice(0, 10) : parsed.toISOString().slice(0, 10);
+    }
+
+    async function parseXlsxNative(arrayBuffer) {
+      const bytes = new Uint8Array(arrayBuffer);
+      const view = new DataView(arrayBuffer);
+      const entries = {};
+      let offset = 0;
+
+      while (offset + 30 <= bytes.length) {
+        const sig = view.getUint32(offset, true);
+        if (sig !== 0x04034b50) break;
+        const flags = view.getUint16(offset + 6, true);
+        const method = view.getUint16(offset + 8, true);
+        let compSize = view.getUint32(offset + 18, true);
+        const nameLen = view.getUint16(offset + 26, true);
+        const extraLen = view.getUint16(offset + 28, true);
+        const fileName = new TextDecoder().decode(bytes.slice(offset + 30, offset + 30 + nameLen));
+        const dataStart = offset + 30 + nameLen + extraLen;
+
+        if (compSize === 0 && (flags & 0x08)) {
+          let scan = dataStart;
+          while (scan + 16 <= bytes.length) {
+            if (view.getUint32(scan, true) === 0x08074b50) {
+              compSize = view.getUint32(scan + 8, true);
+              break;
+            }
+            scan++;
+          }
+        }
+
+        const compData = bytes.slice(dataStart, dataStart + compSize);
+        if (method === 0) {
+          entries[fileName] = new TextDecoder().decode(compData);
+        } else if (method === 8 && typeof DecompressionStream !== "undefined") {
+          const ds = new DecompressionStream("deflate-raw");
+          const writer = ds.writable.getWriter();
+          writer.write(compData);
+          writer.close();
+          const decompBuf = await new Response(ds.readable).arrayBuffer();
+          entries[fileName] = new TextDecoder().decode(decompBuf);
+        }
+
+        offset = dataStart + compSize + ((flags & 0x08) && view.getUint32(dataStart + compSize, true) === 0x08074b50 ? 16 : 0);
+      }
+
+      const parser = new DOMParser();
+      const sharedStrings = [];
+      if (entries["xl/sharedStrings.xml"]) {
+        const ssDoc = parser.parseFromString(entries["xl/sharedStrings.xml"], "application/xml");
+        ssDoc.querySelectorAll("si").forEach(si => {
+          const texts = Array.from(si.querySelectorAll("t")).map(t => t.textContent || "");
+          sharedStrings.push(texts.join(""));
+        });
+      }
+
+      const sheetKey = Object.keys(entries).find(k => /^xl\/worksheets\/sheet1\.xml$/i.test(k))
+        || Object.keys(entries).find(k => /^xl\/worksheets\/sheet\d+\.xml$/i.test(k));
+      if (!sheetKey) throw new Error("No worksheet found inside XLSX file.");
+
+      const sheetDoc = parser.parseFromString(entries[sheetKey], "application/xml");
+      const rows = [];
+
+      function colLettersToIndex(letters) {
+        let idx = 0;
+        for (let i = 0; i < letters.length; i++) {
+          idx = idx * 26 + (letters.charCodeAt(i) - 64);
+        }
+        return idx - 1;
+      }
+
+      sheetDoc.querySelectorAll("sheetData > row").forEach(rowEl => {
+        const rowArr = [];
+        rowEl.querySelectorAll("c").forEach(cEl => {
+          const ref = cEl.getAttribute("r") || "";
+          const colMatch = ref.match(/^([A-Z]+)/i);
+          const colIdx = colMatch ? colLettersToIndex(colMatch[1].toUpperCase()) : rowArr.length;
+          const type = cEl.getAttribute("t");
+          const vEl = cEl.querySelector("v");
+          const isEl = cEl.querySelector("is t");
+          let val = "";
+          if (type === "s" && vEl) {
+            val = sharedStrings[parseInt(vEl.textContent, 10)] || "";
+          } else if (type === "inlineStr" && isEl) {
+            val = isEl.textContent || "";
+          } else if (vEl) {
+            val = vEl.textContent || "";
+          }
+          rowArr[colIdx] = val;
+        });
+        rows.push(rowArr);
+      });
+
+      return rows;
+    }
+
+    function importVineRowMatrix(matrix) {
+      if (!Array.isArray(matrix) || matrix.length < 2) {
+        showToast("Report appears empty or missing data rows.");
+        return { imported: 0, updatedStatus: 0, skippedDuplicates: 0, canceledCount: 0, depositsImported: 0 };
+      }
+
+      let headerRowIdx = -1;
+      let headers = [];
+      for (let r = 0; r < Math.min(15, matrix.length); r++) {
+        const candidate = (matrix[r] || []).map(c => String(c || "").trim().toLowerCase());
+        const hasValueCol = candidate.some(h => h.includes("estimated tax") || h === "etv" || h.includes("tax value") || h.includes("amount"));
+        const hasItemCol = candidate.some(h => h.includes("order") || h.includes("product") || h.includes("asin") || h.includes("description") || h.includes("record type"));
+        if (hasValueCol && hasItemCol) {
+          headerRowIdx = r;
+          headers = candidate;
+          break;
+        }
+      }
+
+      if (headerRowIdx === -1) {
+        headerRowIdx = 0;
+        headers = (matrix[0] || []).map(c => String(c || "").trim().toLowerCase());
+      }
+
+      const idxRecordType = headers.findIndex(h => h.includes("record type"));
+      const idxOrderNum = headers.findIndex(h => h.includes("order number") || h.includes("order id") || h === "order #");
+      const idxAsin = headers.findIndex(h => h === "asin" || h.includes("asin"));
+      const idxName = headers.findIndex(h => h.includes("product") || h.includes("title") || h.includes("description") || h.includes("name"));
+      const idxType = headers.findIndex(h => h.includes("order type") || h === "status" || h.includes("type"));
+      const idxOrderDate = headers.findIndex(h => h.includes("order date") || h === "date");
+      const idxShipDate = headers.findIndex(h => h.includes("shipped date") || h.includes("ship date"));
+      const idxCancelDate = headers.findIndex(h => h.includes("cancel"));
+      const idxEtv = headers.findIndex(h => h.includes("estimated tax") || h === "etv" || h.includes("tax value") || h.includes("value") || h.includes("amount"));
+
+      if (idxEtv === -1) {
+        showToast("Could not find an 'Estimated Tax Value' or 'Amount' column in this file.");
+        return { imported: 0, updatedStatus: 0, skippedDuplicates: 0, canceledCount: 0, depositsImported: 0 };
+      }
+
+      const data = getCurrentYearData();
+      const existingByKey = new Map();
+      for (const it of data.etvItems) {
+        const key = (it.orderNumber || it.asin || `${it.date}|${it.name}|${Number(it.amount).toFixed(2)}`).trim().toLowerCase();
+        if (key) existingByKey.set(key, it);
+      }
+
+      const existingDepositKeys = new Set(
+        data.deposits.map(d => `${d.date}|${Number(d.amount).toFixed(2)}|${(d.note || "").trim().toLowerCase()}`)
+      );
+
+      let imported = 0;
+      let updatedStatus = 0;
+      let skippedDuplicates = 0;
+      let canceledCount = 0;
+      let depositsImported = 0;
+
+      for (let i = headerRowIdx + 1; i < matrix.length; i++) {
+        const cols = matrix[i];
+        if (!cols || cols.length <= idxEtv) continue;
+
+        const rawAmtCell = cols[idxEtv];
+        if (rawAmtCell === null || rawAmtCell === undefined || String(rawAmtCell).trim() === "") continue;
+
+        const amount = parseFloat(String(rawAmtCell).replace(/[$,]/g, "").trim());
+        if (isNaN(amount)) continue;
+
+        const recType = idxRecordType >= 0 ? String(cols[idxRecordType] || "").trim().toUpperCase() : "";
+        const rawDate = (idxOrderDate >= 0 && cols[idxOrderDate]) ? cols[idxOrderDate] : (idxShipDate >= 0 ? cols[idxShipDate] : "");
+        const normDate = normalizeDateString(rawDate);
+
+        if (recType === "SAVINGS_DEPOSIT") {
+          const note = (idxName >= 0 && cols[idxName]) ? String(cols[idxName]).trim() : "Tax Savings Deposit";
+          const depKey = `${normDate}|${Math.abs(amount).toFixed(2)}|${note.toLowerCase()}`;
+          if (!existingDepositKeys.has(depKey)) {
+            data.deposits.push({
+              id: generateId(),
+              date: normDate,
+              amount: Math.abs(amount),
+              note
+            });
+            existingDepositKeys.add(depKey);
+            depositsImported++;
+          }
+          continue;
+        }
+
+        const orderNum = idxOrderNum >= 0 ? String(cols[idxOrderNum] || "").trim() : "";
+        const asin = idxAsin >= 0 ? String(cols[idxAsin] || "").trim() : "";
+        const productName = (idxName >= 0 && cols[idxName]) ? String(cols[idxName]).trim() : `Vine Item #${i}`;
+        const displayId = orderNum ? (asin ? `${asin} (${orderNum})` : orderNum) : asin;
+
+        const orderType = idxType >= 0 ? String(cols[idxType] || "").toLowerCase() : "";
+        const cancelVal = idxCancelDate >= 0 ? String(cols[idxCancelDate] || "").trim() : "";
+        const isCanceled =
+          orderType.includes("cancel") ||
+          (cancelVal.length > 0 && cancelVal !== "-" && cancelVal !== "0" && cancelVal.toLowerCase() !== "n/a" && cancelVal.toLowerCase() !== "null");
+
+        const dedupeKey = (orderNum || displayId || `${normDate}|${productName}|${Math.abs(amount).toFixed(2)}`).trim().toLowerCase();
+
+        if (dedupeKey && existingByKey.has(dedupeKey)) {
+          const existingItem = existingByKey.get(dedupeKey);
+          const newStatus = isCanceled ? "canceled" : "active";
+          if (existingItem.status !== newStatus) {
+            existingItem.status = newStatus;
+            updatedStatus++;
+          } else {
+            skippedDuplicates++;
+          }
+          continue;
+        }
+
+        if (isCanceled) canceledCount++;
+
+        const newItem = {
+          id: generateId(),
+          orderNumber: orderNum,
+          date: normDate,
+          name: productName,
+          asin: displayId,
+          amount: Math.abs(amount),
+          status: isCanceled ? "canceled" : "active"
+        };
+
+        data.etvItems.push(newItem);
+        if (dedupeKey) existingByKey.set(dedupeKey, newItem);
+        imported++;
+      }
+
+      if (imported > 0 || updatedStatus > 0 || depositsImported > 0) {
+        saveState();
+        renderAll();
+      }
+      return { imported, updatedStatus, skippedDuplicates, canceledCount, depositsImported };
+    }
+
+    function importVineCsvText(csvText) {
+      const lines = csvText.split(/\r?\n/).filter(l => l.trim().length > 0);
+      if (lines.length < 2) {
+        showToast("CSV text appears empty or missing data rows.");
+        return { imported: 0, updatedStatus: 0, skippedDuplicates: 0, canceledCount: 0, depositsImported: 0 };
+      }
+      const delimiter = lines[0].includes("\t") && !lines[0].includes(",") ? "\t" : ",";
+      const matrix = lines.map(line => parseDelimitedLine(line, delimiter));
+      return importVineRowMatrix(matrix);
+    }
+
+    async function handleVineSpreadsheetFile(file) {
+      if (!file) return;
+      const fileName = (file.name || "").toLowerCase();
+
+      try {
+        let result;
+        if (fileName.endsWith(".xlsx")) {
+          const buffer = await file.arrayBuffer();
+          const matrix = await parseXlsxNative(buffer);
+          result = importVineRowMatrix(matrix);
+        } else if (fileName.endsWith(".xls")) {
+          showToast("Please save legacy .xls as .xlsx or .csv in Excel/Numbers before importing.");
+          return;
+        } else {
+          const text = await file.text();
+          result = importVineCsvText(text);
+        }
+
+        const parts = [`Imported ${result.imported} item${result.imported === 1 ? "" : "s"}`];
+        if (result.canceledCount > 0) parts.push(`${result.canceledCount} canceled excluded`);
+        if (result.updatedStatus > 0) parts.push(`${result.updatedStatus} status updated`);
+        if (result.skippedDuplicates > 0) parts.push(`${result.skippedDuplicates} duplicates skipped`);
+        if (result.depositsImported > 0) parts.push(`${result.depositsImported} deposit restored`);
+        showToast(parts.join(" • "));
+
+        const etvTabBtn = document.querySelector('.tab-btn[data-tab="etvTab"]');
+        if (etvTabBtn && !etvTabBtn.classList.contains("active")) {
+          etvTabBtn.click();
+        }
+      } catch (err) {
+        console.error("Vine file import failed:", err);
+        showToast("Could not read spreadsheet: " + (err.message || "Invalid file format"));
+      }
+    }
+
+    /* ========================================================================
+       Optional Sample Demo Loader (Only triggered if user clicks button)
+       ======================================================================== */
+    function loadSampleDemoData() {
+      const yr = appState.activeYear || "2026";
+      const data = getCurrentYearData();
+      data.settings = {
+        filingStatus: "single",
+        stdDeduction: 16100,
+        seniorBonus: false,
+        seniorCount: 1,
+        classification: "business",
+        schedCLumpExpense: 250,
+        w2Wages: 35000,
+        qbiEnabled: true,
+        stateRate: 4.5,
+        ssAnnual: 0,
+        otherIncome: 35000
+      };
+      data.etvItems = [
+        { id: generateId(), date: `${yr}-02-14`, name: "Sample Espresso Machine", asin: "B0SAMPLE01", amount: 349.99, status: "active" },
+        { id: generateId(), date: `${yr}-05-03`, name: "Sample Cordless Stick Vacuum", asin: "B0SAMPLE02", amount: 189.00, status: "active" },
+        { id: generateId(), date: `${yr}-07-19`, name: "Sample 4K Portable Monitor", asin: "B0SAMPLE03", amount: 229.50, status: "active" },
+        { id: generateId(), date: `${yr}-08-11`, name: "Sample Canceled Patio Chair", asin: "B0SAMPLE04", amount: 115.00, status: "canceled" },
+        { id: generateId(), date: `${yr}-10-22`, name: "Sample Air Purifier HEPA", asin: "B0SAMPLE05", amount: 159.99, status: "active" }
+      ];
+      data.deposits = [
+        { id: generateId(), date: `${yr}-06-01`, amount: 100.00, note: "Sample Tax Fund Transfer #1" },
+        { id: generateId(), date: `${yr}-11-01`, amount: 125.00, note: "Sample Tax Fund Transfer #2" }
+      ];
+      data.expenses = [
+        { id: generateId(), date: `${yr}-04-10`, category: "Office", note: "Heavy-duty shelving for 6-month holding rule", amount: 89.99 },
+        { id: generateId(), date: `${yr}-09-15`, category: "Supplies", note: "Packaging & recycling disposal supplies", amount: 34.50 }
+      ];
+      saveState();
+      renderAll();
+      showToast("Loaded sample demo data. Click 'Reset All Data' anytime to clear.");
+    }
+
+    /* ========================================================================
+       Event Listeners & Initialization
+       ======================================================================== */
+    window.addEventListener("DOMContentLoaded", () => {
+      const todayIso = new Date().toISOString().slice(0, 10);
+      document.getElementById("depDate").value = todayIso;
+      document.getElementById("etvDate").value = todayIso;
+      document.getElementById("expDate").value = todayIso;
+
+      // Theme Toggle
+      document.getElementById("btnThemeToggle").addEventListener("click", () => {
+        appState.theme = appState.theme === "dark" ? "light" : "dark";
+        saveState();
+        renderAll();
+      });
+
+      // Year Selector
+      document.getElementById("taxYearSelect").addEventListener("change", (e) => {
+        appState.activeYear = e.target.value;
+        saveState();
+        renderAll();
+      });
+
+      // Demo & Reset Buttons
+      document.getElementById("btnLoadDemo").addEventListener("click", () => {
+        openConfirmModal(
+          "Load Sample Demo Data?",
+          "This will populate sample Vine items, expenses, and deposits for the active year so you can test Hobby vs. Schedule C calculations.",
+          "Load Sample Data",
+          loadSampleDemoData
+        );
+      });
+
+      document.getElementById("btnResetAll").addEventListener("click", () => {
+        openConfirmModal(
+          "Reset All Data to Zero?",
+          "This will permanently wipe all items, deposits, expenses, and settings across all tax years in your browser.",
+          "Reset Everything",
+          () => {
+            appState = createCleanAppState();
+            saveState();
+            renderAll();
+            showToast("All data reset to clean $0.00 defaults.");
+          }
+        );
+      });
+
+      // Header Direct Import Button
+      const headerReportInput = document.getElementById("headerReportInput");
+      document.getElementById("btnHeaderImport").addEventListener("click", () => headerReportInput.click());
+      headerReportInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (file) await handleVineSpreadsheetFile(file);
+        e.target.value = "";
+      });
+
+      // Filing Mode Toggles (Buttons + Comparison Tiles)
+      function setClassificationMode(mode) {
+        getCurrentYearData().settings.classification = mode;
+        saveState();
+        renderAll();
+      }
+
+      document.getElementById("btnClassHobby").addEventListener("click", () => setClassificationMode("hobby"));
+      document.getElementById("btnClassBusiness").addEventListener("click", () => setClassificationMode("business"));
+      document.getElementById("compareHobbyTile").addEventListener("click", () => setClassificationMode("hobby"));
+      document.getElementById("compareSchedCTile").addEventListener("click", () => setClassificationMode("business"));
+
+      // Schedule C Specific Inputs
+      document.getElementById("schedCLumpExpenseInput").addEventListener("input", (e) => {
+        getCurrentYearData().settings.schedCLumpExpense = Math.max(0, parseFloat(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("w2WagesInput").addEventListener("input", (e) => {
+        getCurrentYearData().settings.w2Wages = Math.max(0, parseFloat(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("qbiDeductionCheck").addEventListener("change", (e) => {
+        getCurrentYearData().settings.qbiEnabled = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      // Filing Status & Standard Deduction Controls
+      document.getElementById("filingStatusSelect").addEventListener("change", (e) => {
+        const status = e.target.value;
+        const s = getCurrentYearData().settings;
+        s.filingStatus = status;
+        s.stdDeduction = IRS_2026_TABLES[status]?.stdDeduction || 32200;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("stdDeductionInput").addEventListener("input", (e) => {
+        getCurrentYearData().settings.stdDeduction = Math.max(0, parseFloat(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("seniorBonusCheck").addEventListener("change", (e) => {
+        getCurrentYearData().settings.seniorBonus = e.target.checked;
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("seniorCountSelect").addEventListener("change", (e) => {
+        getCurrentYearData().settings.seniorCount = parseInt(e.target.value, 10) || 1;
+        saveState();
+        renderAll();
+      });
+
+      // Social Security, Other Income & State Rate Inputs
+      document.getElementById("ssAnnualInput").addEventListener("input", (e) => {
+        getCurrentYearData().settings.ssAnnual = Math.max(0, parseFloat(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("otherIncomeInput").addEventListener("input", (e) => {
+        getCurrentYearData().settings.otherIncome = Math.max(0, parseFloat(e.target.value) || 0);
+        saveState();
+        renderAll();
+      });
+
+      document.getElementById("stateRateInput").addEventListener("input", (e) => {
+        getCurrentYearData().settings.stateRate = Math.max(0, Math.min(15, parseFloat(e.target.value) || 0));
+        saveState();
+        renderAll();
+      });
+
+      // Tab Switching
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => {
+            b.classList.remove("active");
+            b.setAttribute("aria-selected", "false");
+          });
+          document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          btn.setAttribute("aria-selected", "true");
+          document.getElementById(btn.dataset.tab).classList.add("active");
+        });
+      });
+
+      // Add Savings Deposit Form
+      document.getElementById("addDepositForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const date = document.getElementById("depDate").value;
+        const amount = parseFloat(document.getElementById("depAmount").value);
+        const note = document.getElementById("depNote").value.trim() || "Tax Savings Deposit";
+        if (isNaN(amount) || amount <= 0) return;
+
+        getCurrentYearData().deposits.push({
+          id: generateId(),
+          date,
+          amount,
+          note
+        });
+        document.getElementById("depAmount").value = "";
+        document.getElementById("depNote").value = "";
+        saveState();
+        renderAll();
+        showToast(`Added ${formatCurrency(amount)} to tax savings!`);
+      });
+
+      // Add Vine ETV Item Form
+      document.getElementById("addEtvForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const date = document.getElementById("etvDate").value;
+        const name = document.getElementById("etvName").value.trim();
+        const asin = document.getElementById("etvAsin").value.trim();
+        const amount = parseFloat(document.getElementById("etvAmount").value);
+        const status = document.getElementById("etvStatus").value;
+        if (!name || isNaN(amount)) return;
+
+        getCurrentYearData().etvItems.push({
+          id: generateId(),
+          date,
+          name,
+          asin,
+          amount,
+          status
+        });
+        document.getElementById("etvName").value = "";
+        document.getElementById("etvAsin").value = "";
+        document.getElementById("etvAmount").value = "";
+        saveState();
+        renderAll();
+        showToast(`Added "${name}" (${formatCurrency(amount)}).`);
+      });
+
+      // Add Schedule C Expense Form
+      document.getElementById("addExpenseForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const date = document.getElementById("expDate").value;
+        const category = document.getElementById("expCategory").value;
+        const note = document.getElementById("expNote").value.trim();
+        const amount = parseFloat(document.getElementById("expAmount").value);
+        if (!note || isNaN(amount) || amount <= 0) return;
+
+        const data = getCurrentYearData();
+        data.expenses.push({
+          id: generateId(),
+          date,
+          category,
+          note,
+          amount
+        });
+        if (data.settings.classification !== "business") {
+          data.settings.classification = "business";
+        }
+        document.getElementById("expNote").value = "";
+        document.getElementById("expAmount").value = "";
+        saveState();
+        renderAll();
+        showToast(`Added ${formatCurrency(amount)} Schedule C expense.`);
+      });
+
+      // Delegated Table Actions
+      document.getElementById("depositsTableBody").addEventListener("click", (e) => {
+        const editId = e.target.getAttribute("data-edit-dep");
+        const delId = e.target.getAttribute("data-del-dep");
+        if (editId) {
+          openEditDepositModal(editId);
+        } else if (delId) {
+          const data = getCurrentYearData();
+          data.deposits = data.deposits.filter(d => d.id !== delId);
+          saveState();
+          renderAll();
+          showToast("Deposit removed.");
+        }
+      });
+
+      document.getElementById("etvTableBody").addEventListener("click", (e) => {
+        const toggleId = e.target.getAttribute("data-toggle-etv");
+        const delId = e.target.getAttribute("data-del-etv");
+        const data = getCurrentYearData();
+        if (toggleId) {
+          const item = data.etvItems.find(it => it.id === toggleId);
+          if (item) {
+            item.status = item.status === "canceled" ? "active" : "canceled";
+            saveState();
+            renderAll();
+            showToast(`Marked item as ${item.status}.`);
+          }
+        } else if (delId) {
+          data.etvItems = data.etvItems.filter(it => it.id !== delId);
+          saveState();
+          renderAll();
+          showToast("Vine item deleted.");
+        }
+      });
+
+      document.getElementById("expensesTableBody").addEventListener("click", (e) => {
+        const delId = e.target.getAttribute("data-del-exp");
+        if (delId) {
+          const data = getCurrentYearData();
+          data.expenses = (data.expenses || []).filter(ex => ex.id !== delId);
+          saveState();
+          renderAll();
+          showToast("Schedule C expense removed.");
+        }
+      });
+
+      // Search & Clear Year Items
+      document.getElementById("etvSearchInput").addEventListener("input", () => renderAll());
+
+      document.getElementById("btnClearYearEtv").addEventListener("click", () => {
+        const yr = appState.activeYear || "2026";
+        openConfirmModal(
+          `Clear All ${yr} Vine Items?`,
+          `This will remove all Vine ETV entries logged under Tax Year ${yr}. Your deposits and expenses will remain untouched.`,
+          "Clear Year Items",
+          () => {
+            getCurrentYearData().etvItems = [];
+            saveState();
+            renderAll();
+            showToast(`Cleared all Vine ETV items for ${yr}.`);
+          }
+        );
+      });
+
+      // Dropzone & File Picker
+      const dropzone = document.getElementById("vineReportDropzone");
+      const directFileInput = document.getElementById("directReportFileInput");
+
+      dropzone.addEventListener("click", () => directFileInput.click());
+      dropzone.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          directFileInput.click();
+        }
+      });
+
+      document.getElementById("btnPickVineFile").addEventListener("click", () => directFileInput.click());
+
+      directFileInput.addEventListener("change", async (e) => {
+        const file = e.target.files[0];
+        if (file) await handleVineSpreadsheetFile(file);
+        e.target.value = "";
+      });
+
+      dropzone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        dropzone.classList.add("drag-over");
+      });
+
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("drag-over"));
+
+      dropzone.addEventListener("drop", async (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("drag-over");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (file) await handleVineSpreadsheetFile(file);
+      });
+
+      // Paste CSV Modal Controls
+      const csvModal = document.getElementById("csvModal");
+      document.getElementById("btnOpenCsvModal").addEventListener("click", () => csvModal.classList.add("open"));
+      document.getElementById("btnCloseCsvModal").addEventListener("click", () => csvModal.classList.remove("open"));
+      document.getElementById("btnCancelCsv").addEventListener("click", () => csvModal.classList.remove("open"));
+
+      document.getElementById("btnProcessCsv").addEventListener("click", () => {
+        const raw = document.getElementById("csvTextArea").value;
+        const res = importVineCsvText(raw);
+        if (res.imported > 0 || res.skippedDuplicates > 0) {
+          document.getElementById("csvTextArea").value = "";
+          csvModal.classList.remove("open");
+          showToast(`Imported ${res.imported} items (${res.skippedDuplicates} duplicates skipped).`);
+        }
+      });
+
+      // Lump Sum Modal Controls
+      const lumpModal = document.getElementById("lumpSumModal");
+      document.getElementById("btnOpenLumpSum").addEventListener("click", () => lumpModal.classList.add("open"));
+      document.getElementById("btnCloseLumpModal").addEventListener("click", () => lumpModal.classList.remove("open"));
+      document.getElementById("btnCancelLump").addEventListener("click", () => lumpModal.classList.remove("open"));
+
+      document.getElementById("btnSaveLump").addEventListener("click", () => {
+        const amt = parseFloat(document.getElementById("lumpSumAmount").value);
+        const label = document.getElementById("lumpSumNote").value.trim() || "YTD Vine ETV Balance";
+        if (isNaN(amt) || amt < 0) return;
+
+        getCurrentYearData().etvItems.push({
+          id: generateId(),
+          date: todayIso,
+          name: label,
+          asin: "YTD-SUMMARY",
+          amount: amt,
+          status: "active"
+        });
+        document.getElementById("lumpSumAmount").value = "";
+        lumpModal.classList.remove("open");
+        saveState();
+        renderAll();
+        showToast(`Added ${formatCurrency(amt)} YTD ETV balance.`);
+      });
+
+      // Close Edit Modal
+      document.getElementById("btnCloseEditModal").addEventListener("click", closeEditModal);
+
+      // Export / Import JSON Backup
+      document.getElementById("btnExportJson").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(appState, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `vine-tax-tracker-backup-${todayIso}.json`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("JSON backup downloaded.");
+      });
+
+      document.getElementById("btnImportJson").addEventListener("click", () => {
+        document.getElementById("jsonFileInput").click();
+      });
+
+      document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (!parsed || !parsed.years) throw new Error("Invalid backup file");
+            appState = parsed;
+            saveState();
+            renderAll();
+            showToast("Backup restored successfully!");
+          } catch (err) {
+            showToast("Invalid JSON backup file.");
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = "";
+      });
+
+      // Export CSV Spreadsheet
+      document.getElementById("btnExportCsv").addEventListener("click", () => {
+        const yr = appState.activeYear;
+        const data = getCurrentYearData();
+        const rows = [["Record Type", "Date", "Description / Product", "ASIN / Category", "Status", "Amount ($)"]];
+
+        for (const dep of data.deposits) {
+          rows.push(["SAVINGS_DEPOSIT", dep.date, `"${(dep.note || "").replace(/"/g, '""')}"`, "", "Deposited", Number(dep.amount).toFixed(2)]);
+        }
+        for (const exp of (data.expenses || [])) {
+          rows.push(["SCHED_C_EXPENSE", exp.date, `"${(exp.note || "").replace(/"/g, '""')}"`, exp.category || "Expense", "Deductible", Number(exp.amount).toFixed(2)]);
+        }
+        for (const item of data.etvItems) {
+          rows.push(["VINE_ETV", item.date, `"${(item.name || "").replace(/"/g, '""')}"`, item.asin || "", item.status, Number(item.amount).toFixed(2)]);
+        }
+
+        const csvString = rows.map(r => r.join(",")).join("\n");
+        const blob = new Blob([csvString], { type: "text/csv" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `vine-tax-ledger-${yr}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${yr} ledger to CSV.`);
+      });
+
+      // Redraw Chart on Resize
+      window.addEventListener("resize", () => {
+        const data = getCurrentYearData();
+        const m = calculateMetrics(data, appState.activeYear);
+        drawMonthlyChart(data, m);
+      });
+
+      renderAll();
+    });
+  </script>
+</body>
+</html>
